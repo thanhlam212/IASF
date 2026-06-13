@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>New Exam</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Segoe UI', Arial, sans-serif; background: #f0f4f8; padding: 40px 20px; }
+        .container { max-width: 600px; margin: 0 auto; }
+        h1 { color: #2c3e50; margin-bottom: 24px; font-size: 1.8rem; }
+        .card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 2px 15px rgba(0,0,0,0.08);
+            overflow: hidden;
+        }
+        .card-header {
+            background: #27ae60;
+            color: white;
+            padding: 16px 24px;
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+        .card-body { padding: 28px; }
+        .form-group { margin-bottom: 20px; }
+        label {
+            display: block;
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 6px;
+            font-size: 0.95rem;
+        }
+        label .required { color: #e74c3c; margin-left: 2px; }
+        input[type="text"],
+        input[type="number"],
+        textarea {
+            width: 100%;
+            padding: 10px 14px;
+            border: 1.5px solid #dfe6e9;
+            border-radius: 6px;
+            font-size: 0.95rem;
+            font-family: inherit;
+            transition: border-color 0.2s;
+            color: #2c3e50;
+        }
+        input[type="text"]:focus,
+        input[type="number"]:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #3498db;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.15);
+        }
+        input.is-error, textarea.is-error {
+            border-color: #e74c3c;
+        }
+        input.is-error:focus, textarea.is-error:focus {
+            box-shadow: 0 0 0 3px rgba(231, 76, 60, 0.15);
+        }
+        textarea { resize: vertical; min-height: 100px; }
+        /* [3p + 1p] Error messages */
+        .error-msg {
+            color: #e74c3c;
+            font-size: 0.85rem;
+            margin-top: 5px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .error-msg::before { content: '⚠ '; }
+        .hint {
+            color: #95a5a6;
+            font-size: 0.82rem;
+            margin-top: 4px;
+        }
+        .form-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 28px;
+            padding-top: 20px;
+            border-top: 1px solid #ecf0f1;
+        }
+        /* [7p] Submit button */
+        .btn-submit {
+            padding: 11px 30px;
+            background: #27ae60;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .btn-submit:hover { background: #229954; transform: translateY(-1px); }
+        /* [0.5p] Cancel button */
+        .btn-cancel {
+            padding: 11px 30px;
+            background: #ecf0f1;
+            color: #2c3e50;
+            border: none;
+            border-radius: 6px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            transition: all 0.2s;
+        }
+        .btn-cancel:hover { background: #dfe6e9; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>➕ Create New Exam</h1>
+
+        <div class="card">
+            <div class="card-header">Exam Information</div>
+            <div class="card-body">
+
+                <!--
+                    th:object="${exam}"   → bind vào Exam model
+                    th:action="@{/exams/new}" → POST /exams/new
+                    th:field="*{...}"    → tự giữ lại input khi có lỗi (required for [3p])
+                -->
+                <form th:action="@{/exams/new}" th:object="${exam}" method="post" novalidate>
+
+                    <!-- [3p] Exam Name - required + unique -->
+                    <div class="form-group">
+                        <label for="name">
+                            Exam Name <span class="required">*</span>
+                        </label>
+                        <input type="text"
+                               id="name"
+                               th:field="*{name}"
+                               th:class="${#fields.hasErrors('name')} ? 'is-error' : ''"
+                               placeholder="Enter exam name"/>
+                        <!-- Hiển thị lỗi, input vẫn giữ giá trị nhờ th:field -->
+                        <div class="error-msg"
+                             th:if="${#fields.hasErrors('name')}"
+                             th:errors="*{name}">
+                        </div>
+                    </div>
+
+                    <!-- [3p] Description - required -->
+                    <div class="form-group">
+                        <label for="description">
+                            Description <span class="required">*</span>
+                        </label>
+                        <textarea id="description"
+                                  th:field="*{description}"
+                                  th:class="${#fields.hasErrors('description')} ? 'is-error' : ''"
+                                  rows="4"
+                                  placeholder="Enter exam description"></textarea>
+                        <div class="error-msg"
+                             th:if="${#fields.hasErrors('description')}"
+                             th:errors="*{description}">
+                        </div>
+                    </div>
+
+                    <!-- [1p] Duration - required + positive number -->
+                    <div class="form-group">
+                        <label for="duration">
+                            Duration (minutes) <span class="required">*</span>
+                        </label>
+                        <input type="number"
+                               id="duration"
+                               th:field="*{duration}"
+                               th:class="${#fields.hasErrors('duration')} ? 'is-error' : ''"
+                               min="1"
+                               placeholder="e.g. 60"/>
+                        <div class="error-msg"
+                             th:if="${#fields.hasErrors('duration')}"
+                             th:errors="*{duration}">
+                        </div>
+                        <div class="hint">Enter time in minutes (must be a positive number)</div>
+                    </div>
+
+                    <div class="form-actions">
+                        <!-- [7p] Submit button -->
+                        <button type="submit" class="btn-submit">✅ Submit</button>
+                        <!-- [0.5p] Cancel → redirect về /exams, KHÔNG submit form -->
+                        <a th:href="@{/exams}" class="btn-cancel">✖ Cancel</a>
+                    </div>
+
+                </form>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
